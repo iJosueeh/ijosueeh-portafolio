@@ -1,6 +1,13 @@
 allowBuilds:
   esbuild: true
 
+# pnpm 10.x (usado por el build de Cloudflare Pages) lee esta clave;
+# pnpm 11+ la ignora a favor de allowBuilds. Se mantienen ambas para
+# que esbuild ejecute su build script en ambos entornos.
+onlyBuiltDependencies:
+  - esbuild
+  - sharp
+
 overrides:
   sharp: ^0.35.5
   source-map-js: ^1.2.2
