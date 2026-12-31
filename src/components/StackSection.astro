@@ -1,0 +1,82 @@
+---
+import Database from 'lucide-astro/Database';
+import Monitor from 'lucide-astro/Monitor';
+import Server from 'lucide-astro/Server';
+import TechIcon from './TechIcon.astro';
+import { stackDomains } from '../data/profile';
+
+const focusTextAccent = {
+  cobalt: 'text-[#7ea6e0]',
+  silver: 'text-[#c9cbd8]',
+  plum: 'text-[#d989b8]',
+};
+
+const domainIcons = [Server, Monitor, Database];
+---
+
+<section
+  id="stack"
+  class="section-band-soft relative w-full py-16 sm:py-24 md:py-32 lg:py-36"
+>
+  <div class="mx-auto max-w-[1440px] px-5 md:px-10 lg:pr-[84px]">
+    <!-- Section header -->
+    <div class="flex flex-col justify-between gap-4 pb-12 md:flex-row md:items-end md:pb-16">
+      <div>
+        <h2
+          data-section-curtain
+          class="text-3xl font-semibold tracking-[-0.03em] text-[#f2f2f7] md:text-4xl lg:text-[2.75rem]"
+        >
+          Herramientas con las que trabajo
+        </h2>
+        <p data-section-curtain class="mt-3 max-w-xl text-[15px] leading-relaxed text-[#b8bcd0]">
+          Tecnologías probadas en proyectos reales, organizadas por el rol que cumplen en cada producto.
+        </p>
+      </div>
+    </div>
+
+    <!-- Clean 3-column open editorial grid (no boxed cards, no horizontal divider clutter) -->
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-3 lg:gap-12">
+      {stackDomains.map((domain, idx) => {
+        const DomainIcon = domainIcons[idx] ?? Server;
+        return (
+          <div data-stack-col class="flex flex-col">
+            <div class="flex items-center gap-3">
+              <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-[#0d1019]">
+                <DomainIcon class={`h-4 w-4 ${focusTextAccent[domain.accent]}`} />
+              </span>
+              <h3 class="text-xl font-semibold tracking-[-0.02em] text-[#f2f2f7]">
+                {domain.title}
+              </h3>
+            </div>
+            <p class="mt-2.5 text-[15px] leading-relaxed text-[#b8bcd0]">
+              {domain.description}
+            </p>
+
+            <ul class="mt-6 flex flex-col gap-3">
+              {domain.items.map((item) => (
+                <li class="group flex items-start gap-3.5 rounded-xl px-3 py-3 transition-colors duration-200 hover:bg-[#121625]/75">
+                  <span class="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#0b0d15] transition-colors duration-200 group-hover:border-[#323750]">
+                    <TechIcon name={item.iconKey} class="h-[18px] w-[18px]" />
+                  </span>
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-baseline gap-x-2.5">
+                      <span class="text-[15px] font-semibold tracking-tight text-[#f2f2f7]">
+                        {item.name}
+                      </span>
+                      <span class={`text-xs font-medium ${focusTextAccent[domain.accent]}`}>
+                        {item.focus}
+                      </span>
+                    </div>
+                    <p class="mt-1 text-sm leading-relaxed text-[#b8bcd0] transition-colors duration-200 group-hover:text-[#d4d6e2]">
+                      {item.detail}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
+    </div>
+  </div>
+</section>

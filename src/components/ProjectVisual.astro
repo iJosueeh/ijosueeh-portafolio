@@ -1,0 +1,128 @@
+---
+import TechIcon from './TechIcon.astro';
+import type { ProjectVisualKind } from '../data/projects';
+
+interface Props {
+  kind: ProjectVisualKind;
+  compact?: boolean;
+}
+
+interface PlateConfig {
+  monogram: string;
+  edition: string;
+  category: string;
+  focalMetric: string;
+  focalDetail: string;
+  icons: string[];
+  leftGlow: string;
+  rightGlow: string;
+  accentText: string;
+  accentRule: string;
+}
+
+const PLATES: Record<ProjectVisualKind, PlateConfig> = {
+  'lumina-core': {
+    monogram: 'LUMINA',
+    edition: '01 · 2026',
+    category: 'Plataforma Empresarial',
+    focalMetric: 'Interfaz propia y rápida',
+    focalDetail: 'Librería de diseño interna, servicios ordenados y entregas estables',
+    icons: ['Angular 21', '.NET 8', 'PostgreSQL', 'MongoDB', 'Docker', 'MinIO'],
+    leftGlow: 'bg-[#4c7fcc]/22',
+    rightGlow: 'bg-[#8b6df7]/16',
+    accentText: 'text-[#8eb4eb]',
+    accentRule: 'from-[#4c7fcc] via-[#f2f2f7]/60 to-transparent',
+  },
+  jaldishop: {
+    monogram: 'JALDI',
+    edition: '02 · 2026',
+    category: 'Comercio para MYPES',
+    focalMetric: 'Pedidos por WhatsApp',
+    focalDetail: 'Catálogo multi-tienda, control de stock y cupos por horario',
+    icons: ['Spring Boot', 'WhatsApp', 'PostgreSQL', 'Docker'],
+    leftGlow: 'bg-[#c26a9c]/22',
+    rightGlow: 'bg-[#6db33f]/14',
+    accentText: 'text-[#e39ac4]',
+    accentRule: 'from-[#c26a9c] via-[#f2f2f7]/60 to-transparent',
+  },
+  'elecciones-ieee': {
+    monogram: 'IEEE',
+    edition: '03 · 2026',
+    category: 'Plataforma Electoral',
+    focalMetric: 'Votación privada e íntegra',
+    focalDetail: 'Privacidad total en cada voto y control estricto de participación',
+    icons: ['Spring Boot', 'PostgreSQL', 'Flyway', 'Git'],
+    leftGlow: 'bg-[#38bdf8]/18',
+    rightGlow: 'bg-[#4c7fcc]/18',
+    accentText: 'text-[#7dd3fc]',
+    accentRule: 'from-[#38bdf8] via-[#f2f2f7]/60 to-transparent',
+  },
+  jakky: {
+    monogram: 'JAKKY',
+    edition: '04 · 2026',
+    category: 'Finalista Hackathon UTP+',
+    focalMetric: '15 campus y comparador',
+    focalDetail: 'Guía visual de carreras y cercanía geográfica para postulantes',
+    icons: ['React', 'Vite', 'TypeScript', 'Tailwind CSS'],
+    leftGlow: 'bg-[#bdbbc4]/18',
+    rightGlow: 'bg-[#c26a9c]/18',
+    accentText: 'text-[#e5e6f0]',
+    accentRule: 'from-[#bdbbc4] via-[#c26a9c]/70 to-transparent',
+  },
+};
+
+const { kind, compact = false } = Astro.props;
+const plate = PLATES[kind];
+---
+
+<div
+  class={`editorial-plate relative flex w-full flex-col justify-between rounded-2xl ${compact ? 'min-h-[240px] p-5 sm:min-h-[340px] sm:p-8' : 'min-h-[260px] p-5 sm:min-h-[380px] sm:p-10'}`}
+>
+  <div
+    class={`pointer-events-none absolute -left-16 top-1/4 h-64 w-64 rounded-full blur-3xl ${plate.leftGlow}`}
+    aria-hidden="true"
+  ></div>
+  <div
+    class={`pointer-events-none absolute -right-14 bottom-1/4 h-60 w-60 rounded-full blur-3xl ${plate.rightGlow}`}
+    aria-hidden="true"
+  ></div>
+
+  <div class="relative z-10 flex items-center justify-between gap-4">
+    <span class="font-mono text-xs text-[#b8bcd0] tabular-nums">{plate.edition}</span>
+    <span class={`text-[13px] font-medium ${plate.accentText}`}>{plate.category}</span>
+  </div>
+
+  <div class="relative z-10 my-5 flex flex-col items-start justify-center overflow-hidden sm:my-10">
+    <div class="relative w-full">
+      <p
+        aria-hidden="true"
+        class={`editorial-plate-ghost editorial-plate-stroke ${compact ? 'text-[clamp(3.6rem,7.2vw,6.2rem)]' : 'text-[clamp(4rem,10vw,8.5rem)]'}`}
+      >
+        {plate.monogram}
+      </p>
+      <p class="mt-3 text-xl font-semibold tracking-[-0.025em] text-[#f2f2f7] sm:text-2xl">
+        {plate.focalMetric}
+      </p>
+      <div class={`mt-3 h-px w-20 bg-gradient-to-r ${plate.accentRule}`} aria-hidden="true"></div>
+      <p class="mt-3 max-w-md text-sm leading-relaxed text-[#c9cbd8]">
+        {plate.focalDetail}
+      </p>
+    </div>
+  </div>
+
+  <div class="relative z-10 flex items-center justify-between gap-3 pt-2">
+    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+      {plate.icons.map((icon) => (
+        <span
+          title={icon}
+          class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-white/10 bg-[#08090e]/90 sm:h-8 sm:w-8"
+        >
+          <TechIcon name={icon} class="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+        </span>
+      ))}
+    </div>
+    <span class="shrink-0 whitespace-nowrap text-xs text-[#a6abbe]">
+      Caso destacado
+    </span>
+  </div>
+</div>

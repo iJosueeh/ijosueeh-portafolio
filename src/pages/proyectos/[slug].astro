@@ -1,0 +1,272 @@
+---
+import ArrowLeft from 'lucide-astro/ArrowLeft';
+import ArrowUpRight from 'lucide-astro/ArrowUpRight';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Navbar from '../../components/Navbar.astro';
+import ContactFooter from '../../components/ContactFooter.astro';
+import TechIcon from '../../components/TechIcon.astro';
+import ProjectVisual from '../../components/ProjectVisual.astro';
+import { projects, type Project } from '../../data/projects';
+
+export function getStaticPaths() {
+  return projects.map((project, index) => ({
+    params: { slug: project.slug },
+    props: {
+      project,
+      nextProject: projects[(index + 1) % projects.length],
+    },
+  }));
+}
+
+interface Props {
+  project: Project;
+  nextProject: Project;
+}
+
+const { project, nextProject } = Astro.props;
+
+const projectUrl = `https://ijosueeh.dev/proyectos/${project.slug}/`;
+const projectSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CreativeWork',
+      '@id': `${projectUrl}#work`,
+      name: project.title,
+      description: `${project.subtitle}. ${project.problem}`,
+      url: projectUrl,
+      author: {
+        '@type': 'Person',
+        '@id': 'https://ijosueeh.dev/#person',
+        name: 'Josue Royer Tanta Cieza',
+        alternateName: 'IJosueeh',
+        url: 'https://ijosueeh.dev/',
+      },
+      dateCreated: project.year,
+      keywords: project.stack.join(', '),
+      inLanguage: 'es-PE',
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Inicio',
+          item: 'https://ijosueeh.dev/',
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Proyectos',
+          item: 'https://ijosueeh.dev/#proyectos',
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: project.title,
+          item: projectUrl,
+        },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title={`${project.title} · Proyecto · IJosueeh`}
+  description={`${project.subtitle}. ${project.problem}`}
+  canonicalPath={`/proyectos/${project.slug}/`}
+  ogImageAlt={`${project.title} · Caso de estudio por IJosueeh`}
+  schema={projectSchema}
+>
+  <Navbar isHome={false} />
+
+  <main id="contenido" class="flex-1 pt-24 md:pt-28">
+    <article class="mx-auto max-w-[1160px] px-5 pb-20 md:px-10 md:pb-24">
+      <a
+        data-case-enter
+        href="/#proyectos"
+        class="group inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-[#c9cbd8] transition-colors hover:text-[#f2f2f7]"
+      >
+        <ArrowLeft class="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-0.5" />
+        <span>Volver a proyectos</span>
+      </a>
+
+      <header data-case-enter class="mt-6 pb-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 font-mono text-[13px] text-[#b8bcd0]">
+          <span>{project.role}</span>
+          <span>
+            {project.year} · <span class="text-[#7ea6e0]">{project.status}</span>
+          </span>
+        </div>
+
+        <h1
+          transition:name={`project-title-${project.slug}`}
+          class="mt-4 text-4xl font-semibold tracking-[-0.035em] text-[#f2f2f7] sm:text-5xl md:text-6xl"
+        >
+          {project.title}
+        </h1>
+
+        <p class="mt-4 max-w-2xl text-base leading-relaxed text-[#c9cbd8] md:text-lg">
+          {project.subtitle}
+        </p>
+
+        <ul class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2.5" aria-label={`Tecnologías de ${project.title}`}>
+          {project.stack.map((tech) => (
+            <li class="inline-flex items-center gap-2 text-[13px] font-medium text-[#d4d6e2]">
+              <TechIcon name={tech} class="h-4 w-4" />
+              <span>{tech}</span>
+            </li>
+          ))}
+        </ul>
+      </header>
+
+      <div
+        data-case-enter
+        transition:name={`project-cover-${project.slug}`}
+        class="mt-6"
+      >
+        <ProjectVisual kind={project.visualKind} compact={false} />
+      </div>
+
+      <!-- Summary highlights without grid-line clutter -->
+      <dl data-case-enter class="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-3 sm:gap-6">
+        {project.metrics.map((metric) => (
+          <div class="rounded-2xl bg-[#0e1018]/80 px-5 py-4">
+            <dt class="text-[13px] text-[#b8bcd0]">{metric.label}</dt>
+            <dd class="mt-1 text-xl font-semibold tracking-tight text-[#f2f2f7] tabular-nums">
+              {metric.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+
+      <!-- Context: Problem & Solution -->
+      <section data-case-enter class="mt-14 grid grid-cols-1 gap-10 md:mt-16 md:grid-cols-12 md:gap-12">
+        <div class="md:col-span-6">
+          <h2 class="text-sm font-semibold text-[#7ea6e0]">El reto</h2>
+          <p class="mt-3 text-base leading-relaxed text-[#d4d6e2]">
+            {project.problem}
+          </p>
+        </div>
+
+        <div class="md:col-span-6">
+          <h2 class="text-sm font-semibold text-[#d989b8]">Cómo lo resolví</h2>
+          <p class="mt-3 text-base leading-relaxed text-[#d4d6e2]">
+            {project.solution}
+          </p>
+        </div>
+      </section>
+
+      <!-- Key decisions & trade-offs (clean soft blocks instead of repeated lines) -->
+      <section data-case-enter class="mt-16 md:mt-20">
+        <h2 class="text-2xl font-semibold tracking-[-0.025em] text-[#f2f2f7] md:text-3xl">
+          Decisiones clave
+        </h2>
+        <p class="mt-2 max-w-2xl text-[15px] leading-relaxed text-[#b8bcd0]">
+          Qué camino elegí en los momentos importantes y qué compromiso asumí en cada uno.
+        </p>
+
+        <div class="mt-8 flex flex-col gap-5">
+          {project.tradeoffs.map((item) => (
+            <div class="grid grid-cols-1 gap-6 rounded-2xl bg-[#0e1018]/80 p-6 md:grid-cols-12 md:gap-8 md:p-7">
+              <div class="md:col-span-4">
+                <h3 class="text-base font-semibold leading-snug text-[#f2f2f7]">
+                  {item.decision}
+                </h3>
+              </div>
+              <div class="md:col-span-4">
+                <p class="text-sm font-semibold text-[#7ea6e0]">Por qué se eligió</p>
+                <p class="mt-1.5 text-[15px] leading-relaxed text-[#c9cbd8]">
+                  {item.rationale}
+                </p>
+              </div>
+              <div class="md:col-span-4">
+                <p class="text-sm font-semibold text-[#d989b8]">Qué implicó</p>
+                <p class="mt-1.5 text-[15px] leading-relaxed text-[#b8bcd0]">
+                  {item.tradeoff}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- Breakdown & Outcomes -->
+      <div data-case-enter class="mt-16 grid grid-cols-1 gap-12 md:mt-20 md:grid-cols-2">
+        <section>
+          <h2 class="text-xl font-semibold tracking-tight text-[#f2f2f7]">
+            Cómo se construyó
+          </h2>
+          <ul class="mt-5 flex flex-col gap-4">
+            {project.architecture.map((item) => (
+              <li class="flex items-start gap-3 text-[15px] leading-relaxed text-[#c9cbd8]">
+                <span class="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#4c7fcc]" aria-hidden="true"></span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section>
+          <h2 class="text-xl font-semibold tracking-tight text-[#f2f2f7]">
+            Resultados logrados
+          </h2>
+          <ul class="mt-5 flex flex-col gap-4">
+            {project.highlights.map((item) => (
+              <li class="flex items-start gap-3 text-[15px] leading-relaxed text-[#c9cbd8]">
+                <span class="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#c26a9c]" aria-hidden="true"></span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      <!-- Footer bar: GitHub & Next project -->
+      <div class="mt-16 flex flex-col justify-between gap-6 border-t border-[#222536]/70 pt-8 sm:flex-row sm:items-center md:mt-20">
+        <div class="flex flex-wrap gap-3">
+          {project.repoUrl && (
+            <a
+              href={project.repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-tactile inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#323750] bg-[#10121c] px-5 py-2.5 text-sm font-semibold text-[#f2f2f7] hover:border-[#4c7fcc]/75 hover:bg-[#171c2d]"
+            >
+              <TechIcon name="GitHub" class="h-4 w-4" />
+              <span>Ver perfil en GitHub</span>
+              <ArrowUpRight class="h-4 w-4 text-[#b8bcd0]" />
+            </a>
+          )}
+          {project.liveUrl && (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-tactile inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#f2f2f7] px-5 py-2.5 text-sm font-semibold text-[#08090e] hover:bg-white"
+            >
+              <span>Abrir sitio</span>
+              <ArrowUpRight class="h-4 w-4" />
+            </a>
+          )}
+        </div>
+
+        <a
+          href={`/proyectos/${nextProject.slug}`}
+          class="group inline-flex min-h-[48px] flex-col items-start justify-center py-1 text-left sm:items-end sm:text-right"
+        >
+          <span class="text-[13px] text-[#a6abbe]">
+            Siguiente proyecto
+          </span>
+          <span class="mt-1 inline-flex items-center gap-1.5 text-lg font-semibold text-[#f2f2f7] transition-colors group-hover:text-[#7ea6e0]">
+            <span>{nextProject.title}</span>
+            <ArrowUpRight class="h-4 w-4 text-[#b8bcd0] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#7ea6e0]" />
+          </span>
+        </a>
+      </div>
+    </article>
+  </main>
+
+  <ContactFooter />
+</BaseLayout>

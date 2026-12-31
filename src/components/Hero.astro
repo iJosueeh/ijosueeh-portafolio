@@ -1,0 +1,220 @@
+---
+import { Image } from 'astro:assets';
+import ArrowDownRight from 'lucide-astro/ArrowDownRight';
+import Download from 'lucide-astro/Download';
+import RotateCcw from 'lucide-astro/RotateCcw';
+import TechIcon from './TechIcon.astro';
+import portraitImg from '../assets/portrait/josue-portrait.webp';
+import { cvFile, skillBadges, wordmarkThemes } from '../data/profile';
+---
+
+<section
+  id="inicio"
+  data-hero
+  class="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden pt-20 md:pt-24"
+>
+  <!-- Editorial cover masthead bar -->
+  <div class="relative z-30 mx-auto flex w-full max-w-[1440px] flex-col gap-1.5 px-5 sm:flex-row sm:items-start sm:justify-between sm:gap-6 md:px-10">
+    <div data-hero-masthead class="flex flex-col gap-1 border-l-2 border-[#4c7fcc]/75 pl-3.5">
+      <p class="text-[15px] font-semibold leading-tight tracking-[-0.015em] text-[#f2f2f7] sm:text-base">
+        Josue Royer Tanta Cieza
+      </p>
+      <p class="flex flex-col gap-0.5 text-[13px] leading-snug sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2 sm:text-sm">
+        <span class="font-medium text-[#d4d6e2]">Desarrollador Full-Stack</span>
+        <span class="hidden text-[#a6abbe] sm:inline" aria-hidden="true">·</span>
+        <span class="text-[#a6abbe]">Estudiante de Ing. de Software, UTP</span>
+      </p>
+    </div>
+
+    <div data-hero-masthead class="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 sm:justify-end sm:text-right">
+      <span class="inline-flex items-center gap-2 text-[13px] leading-snug text-[#c9cbd8] sm:text-sm">
+        <span class="hero-status-dot h-2 w-2 shrink-0 rounded-full" aria-hidden="true"></span>
+        <span data-wordmark-status>Disponible · Lima, Perú</span>
+      </span>
+      <button
+        type="button"
+        data-wordmark-reset
+        data-visible="false"
+        class="btn-tactile hidden min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-[#323750] bg-[#10121c]/95 px-3.5 text-xs font-medium text-[#e5e6f0] backdrop-blur-md hover:border-[#4c7fcc]/75 hover:bg-[#171b2b] hover:text-[#f2f2f7] sm:text-[13px] [&:not(.hidden)]:inline-flex data-[visible=true]:inline-flex"
+      >
+        <RotateCcw class="h-3.5 w-3.5 text-[#8eb4eb]" aria-hidden="true" />
+        <span>Restablecer</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Studio directional rim-light atmosphere: smooth compositor bloom + gentle ambient breathe -->
+  <div
+    class="pointer-events-none absolute left-[24%] top-[18%] z-0 h-[360px] w-[360px] -translate-x-1/2 sm:left-[28%] sm:top-[24%] sm:h-[480px] sm:w-[480px] md:h-[640px] md:w-[640px]"
+    aria-hidden="true"
+  >
+    <div class="portrait-rim-left portrait-rim-bloom-left h-full w-full rounded-full blur-3xl"></div>
+  </div>
+  <div
+    class="pointer-events-none absolute right-[20%] top-[20%] z-0 h-[340px] w-[340px] translate-x-1/2 sm:right-[26%] sm:top-[26%] sm:h-[460px] sm:w-[460px] md:h-[620px] md:w-[620px]"
+    aria-hidden="true"
+  >
+    <div class="portrait-rim-right portrait-rim-bloom-right h-full w-full rounded-full blur-3xl"></div>
+  </div>
+
+  <!-- SIGNATURE 3-LAYER INTERACTIVE DEPTH STAGE:
+       z-0: Solid IJosueeh wordmark behind portrait (synced per-letter)
+       z-10: Real studio cutout portrait in foreground
+       z-20: Per-letter interactive contour (hover shifts studio theme per letter; click locks/ripples) -->
+  <div
+    data-hero-stage
+    data-wordmark-mode="studio"
+    class="pointer-events-none absolute inset-0 overflow-hidden"
+  >
+    <div class="relative flex h-full w-full items-center justify-center">
+      <!-- Layer 1 (z-0): Solid display wordmark -->
+      <div class="absolute inset-0 z-0 flex items-start justify-center pt-[328px] sm:items-center sm:pt-0 sm:translate-y-[1svh] md:translate-y-[3svh]">
+        <h1 class="hero-wordmark hero-wordmark-solid text-center" aria-label="IJosueeh">
+          {wordmarkThemes.map((item, idx) => (
+            <span
+              class="wordmark-char"
+              data-wordmark-solid={idx}
+              data-char-active="false"
+              aria-hidden="true"
+            >
+              {item.char}
+            </span>
+          ))}
+        </h1>
+      </div>
+
+      <!-- Layer 2 (z-10): Cutout studio portrait with seamless bottom studio fade -->
+      <div
+        data-hero-portrait
+        class="pointer-events-none absolute inset-x-0 top-[132px] z-10 flex justify-center sm:bottom-0 sm:top-auto"
+      >
+        <Image
+          src={portraitImg}
+          alt="Retrato de estudio de Josue Royer Tanta Cieza (IJosueeh)"
+          widths={[480, 768, 960, 1122]}
+          sizes="(max-width: 640px) 92vw, (max-width: 1024px) 58vw, 560px"
+          format="webp"
+          quality={92}
+          loading="eager"
+          fetchpriority="high"
+          class="portrait-fade-mask h-[480px] w-auto max-w-[94vw] origin-bottom object-contain object-top select-none sm:h-[78svh] sm:object-bottom md:h-[82svh] lg:h-[88svh]"
+        />
+      </div>
+
+      <!-- Layer 3 (z-20): Interactive per-letter contour triggers -->
+      <div
+        class="pointer-events-none absolute inset-0 z-20 flex items-start justify-center pt-[328px] sm:items-center sm:pt-0 sm:translate-y-[1svh] md:translate-y-[3svh]"
+        role="group"
+        aria-label="Selector interactivo de iluminación por letra en IJosueeh"
+      >
+        <div class="hero-wordmark hero-wordmark-outline pointer-events-auto text-center">
+          {wordmarkThemes.map((item, idx) => (
+            <button
+              type="button"
+              data-wordmark-letter={idx}
+              data-theme-label={item.label}
+              data-theme-accent={item.accent}
+              data-theme-rim-left={item.rimLeft}
+              data-theme-rim-right={item.rimRight}
+              data-char-active="false"
+              aria-pressed="false"
+              aria-label={`Letra ${item.char}: ambiente ${item.label}`}
+              title={`${item.char} · ${item.label}`}
+              class="wordmark-char-btn"
+            >
+              {item.char}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clean bottom studio vignette dissolving silhouette smoothly into HUD on mobile & desktop -->
+  <div
+    class="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[410px] bg-gradient-to-t from-[#08090e] via-[#08090e]/92 to-transparent sm:h-64 md:h-56"
+    aria-hidden="true"
+  ></div>
+
+  <!-- Desktop intimate 3D constellation of official icon medallions facing the portrait -->
+  <div class="pointer-events-none absolute inset-0 z-30 hidden md:block" aria-label="Tecnologías principales">
+    {skillBadges.map((badge, idx) => (
+      <div
+        data-parallax={badge.parallax}
+        data-hero-medallion
+        data-side={badge.side}
+        class={`skill-medallion-scene pointer-events-auto absolute ${badge.positionClass}`}
+      >
+        <div data-float={idx} class="skill-medallion-float">
+          <div
+            data-tilt-card
+            data-side={badge.side}
+            tabindex="0"
+            role="img"
+            aria-label={badge.name}
+            class={`skill-medallion skill-medallion-3d ${badge.side === 'left' ? 'skill-medallion-cobalt' : 'skill-medallion-plum'} h-14 w-14 rounded-2xl lg:h-[62px] lg:w-[62px]`}
+          >
+            <span class="skill-medallion-surface" aria-hidden="true">
+              <span class="skill-medallion-sheen" data-tilt-sheen></span>
+            </span>
+            <span class="skill-medallion-icon" data-tilt-icon>
+              <TechIcon name={badge.name} class="h-7 w-7 lg:h-8 lg:w-8" />
+            </span>
+          </div>
+          <span class="skill-tooltip" aria-hidden="true">{badge.name}</span>
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <!-- Bottom Editorial HUD: Minimal value proposition + CTAs (bottom-right left open for studio balance) -->
+  <div class="relative z-30 mx-auto mt-[296px] flex w-full max-w-[1440px] flex-col gap-5 px-5 pb-[max(1.75rem,env(safe-area-inset-bottom))] sm:mt-auto sm:pb-9 md:flex-row md:items-end md:justify-between md:gap-6 md:px-10 md:pb-11">
+    <div class="flex w-full max-w-[430px] flex-col gap-4 md:max-w-[460px]">
+      <!-- Mobile/tablet accessible interactive medallions strip (gentle wave + label on tap) -->
+      <div data-hero-hud class="flex flex-col gap-2 md:hidden">
+        <div class="grid max-w-[350px] grid-cols-6 gap-2" role="group" aria-label="Tecnologías principales">
+          {skillBadges.map((badge, idx) => (
+            <button
+              type="button"
+              data-mobile-skill-btn
+              data-mobile-float={idx}
+              data-skill-name={badge.name}
+              data-active="false"
+              aria-label={badge.name}
+              title={badge.name}
+              class={`skill-medallion btn-tactile aspect-square min-h-[44px] w-full rounded-xl data-[active=true]:ring-2 data-[active=true]:ring-[#8eb4eb]/80 ${badge.side === 'left' ? 'skill-medallion-cobalt' : 'skill-medallion-plum'}`}
+            >
+              <span class="skill-medallion-surface" aria-hidden="true"></span>
+              <span class="relative z-10 inline-flex items-center justify-center">
+                <TechIcon name={badge.name} class="h-[22px] w-[22px]" />
+              </span>
+            </button>
+          ))}
+        </div>
+        <p data-mobile-skill-label aria-live="polite" class="hidden text-[13px] leading-snug text-[#c9cbd8]"></p>
+      </div>
+
+      <p data-hero-hud class="max-w-[36ch] text-[15px] leading-relaxed text-[#e5e6f0] [text-wrap:balance] md:max-w-none md:text-base">
+        Aplicaciones web y sistemas rápidos, de principio a fin.
+      </p>
+
+      <div data-hero-hud class="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
+        <a
+          href="#proyectos"
+          class="btn-tactile group inline-flex min-h-[48px] items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#f2f2f7] px-4 py-2.5 text-sm font-semibold text-[#08090e] hover:bg-white sm:px-5"
+        >
+          <span>Ver proyectos</span>
+          <ArrowDownRight class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
+        </a>
+        <a
+          href={cvFile.href}
+          download={cvFile.downloadName}
+          class="btn-tactile group inline-flex min-h-[48px] items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#323750] bg-[#10121c]/88 px-4 py-2.5 text-sm font-medium text-[#f2f2f7] backdrop-blur-md hover:border-[#4c7fcc]/75 hover:bg-[#171b2b] sm:px-5"
+        >
+          <Download class="h-4 w-4 text-[#8eb4eb] transition-transform duration-200 group-hover:translate-y-0.5 group-hover:text-[#f2f2f7]" />
+          <span>Descargar CV</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

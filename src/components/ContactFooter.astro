@@ -1,0 +1,120 @@
+---
+import ArrowUp from 'lucide-astro/ArrowUp';
+import Check from 'lucide-astro/Check';
+import Copy from 'lucide-astro/Copy';
+import Download from 'lucide-astro/Download';
+import Mail from 'lucide-astro/Mail';
+import TechIcon from './TechIcon.astro';
+import { contactInfo, cvFile } from '../data/profile';
+---
+
+<section
+  id="contacto"
+  class="relative w-full py-20 sm:py-24 md:py-32 lg:py-40"
+>
+  <div class="mx-auto max-w-[1440px] px-5 md:px-10 lg:pr-[84px]">
+    <div class="max-w-2xl">
+      <h2
+        data-section-curtain
+        class="text-4xl font-semibold leading-[1.04] tracking-[-0.035em] text-[#f2f2f7] sm:text-5xl md:text-6xl"
+      >
+        ¿Tienes un proyecto o vacante en mente?
+      </h2>
+      <p data-contact-reveal class="mt-5 max-w-xl text-base leading-relaxed text-[#c9cbd8]">
+        {contactInfo.availability}
+      </p>
+
+      <p data-contact-reveal class="mt-6 font-mono text-sm font-medium text-[#e5e6f0] sm:text-[15px]">
+        {contactInfo.email}
+      </p>
+
+      <div data-contact-reveal class="mt-5 flex flex-wrap items-center gap-3">
+        <a
+          href={`mailto:${contactInfo.email}`}
+          class="btn-tactile group inline-flex min-h-[48px] items-center gap-2.5 rounded-full bg-[#f2f2f7] px-5 py-2.5 text-sm font-semibold text-[#08090e] hover:bg-white"
+        >
+          <Mail class="h-4 w-4" />
+          <span>Escribir correo</span>
+        </a>
+
+        <button
+          type="button"
+          data-copy-email={contactInfo.email}
+          data-copied="false"
+          aria-label={`Copiar correo ${contactInfo.email}`}
+          class="btn-tactile inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[#4c7fcc]/75 bg-[#13192b] px-5 py-2.5 text-sm font-semibold text-[#f2f2f7] hover:border-[#8eb4eb] hover:bg-[#1a2238] data-[copied=true]:border-[#86efac]/70 data-[copied=true]:text-[#86efac]"
+        >
+          <Copy data-copy-icon class="h-4 w-4 text-[#a6abbe]" />
+          <Check data-copied-icon class="hidden h-4 w-4 text-[#86efac]" />
+          <span data-copy-label>Copiar correo</span>
+        </button>
+
+        <a
+          href={cvFile.href}
+          download={cvFile.downloadName}
+          class="btn-tactile inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[#323750] bg-[#0e111c] px-5 py-2.5 text-sm font-medium text-[#e5e6f0] hover:border-[#c26a9c]/75 hover:bg-[#161a2a] hover:text-[#f2f2f7]"
+        >
+          <Download class="h-4 w-4 text-[#d989b8]" />
+          <span>Descargar CV</span>
+        </a>
+      </div>
+
+      <p aria-live="polite" data-copy-status class="mt-3 min-h-[20px] text-sm font-medium text-[#86efac]"></p>
+
+      <div data-contact-reveal class="mt-4 flex flex-col gap-3">
+        <p class="text-sm text-[#a6abbe]">
+          {contactInfo.location}
+        </p>
+
+        <p class="hidden text-sm text-[#a6abbe] lg:block">
+          También estoy disponible en GitHub, LinkedIn, Instagram, Discord y WhatsApp desde la barra lateral derecha.
+        </p>
+
+        <!-- Compact touch-friendly socials row for tablet & mobile (< lg) -->
+        <ul class="flex flex-wrap items-center gap-2 lg:hidden" aria-label="Redes sociales">
+          {contactInfo.socials.map((social) => (
+            <li>
+              <a
+                href={social.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={social.ariaLabel}
+                title={social.tooltip}
+                class="btn-tactile inline-flex h-[44px] w-[44px] items-center justify-center rounded-full border border-[#24283b] bg-[#0c0e17] text-[#c9cbd8] hover:border-[#4c7fcc]/70 hover:bg-[#141826] hover:text-[#f2f2f7]"
+              >
+                <TechIcon name={social.iconKey} monochrome class="h-[18px] w-[18px]" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="bg-[#08090e] pt-4">
+  <div class="mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-4 border-t border-[#222536]/70 px-5 pb-[max(1.75rem,env(safe-area-inset-bottom))] pt-7 text-sm text-[#a6abbe] sm:flex-row sm:items-center md:px-10">
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <span class="font-medium text-[#e5e6f0]">© 2026 {contactInfo.fullName}</span>
+      <span>IJosueeh · Nulab Studio</span>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2.5">
+      <a
+        href={cvFile.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn-tactile inline-flex min-h-[44px] items-center rounded-full border border-[#24283b] bg-[#0c0e17] px-3.5 text-sm font-medium text-[#c9cbd8] hover:border-[#3a425e] hover:bg-[#141826] hover:text-[#f2f2f7]"
+      >
+        Ver CV (PDF)
+      </a>
+      <a
+        href="#inicio"
+        class="btn-tactile inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#24283b] bg-[#0c0e17] px-3.5 text-sm font-medium text-[#e5e6f0] hover:border-[#4c7fcc]/70 hover:bg-[#141826] hover:text-[#f2f2f7]"
+      >
+        <span>Volver arriba</span>
+        <ArrowUp class="h-4 w-4 text-[#8eb4eb]" />
+      </a>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,333 @@
+---
+/**
+ * Fullscreen first-visit studio preloader featuring the official Nulab Studio isotipo.
+ * Appears once per browser session (gated by sessionStorage before first paint).
+ * GPU-composited progress bar (scaleX), SVG stroke-dashoffset draw-on, and clip-path exit.
+ */
+---
+
+<div
+  id="site-preloader"
+  data-preloader
+  role="status"
+  aria-live="polite"
+  aria-label="Cargando portafolio"
+  class="preloader fixed inset-0 z-[90] flex flex-col items-center justify-center bg-[#08090e] text-[#f2f2f7]"
+>
+  <div class="relative flex flex-col items-center gap-8 px-6">
+    <!-- Official Nulab Studio isotipo (viewBox 0 0 64 64) -->
+    <div class="preloader-mark-wrap">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 64 64"
+        width="88"
+        height="88"
+        fill="none"
+        aria-hidden="true"
+        class="preloader-svg h-20 w-20 sm:h-[88px] sm:w-[88px]"
+      >
+        <defs>
+          <linearGradient
+            id="preloader-isotipo-grad"
+            x1="16"
+            y1="48"
+            x2="48"
+            y2="20"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop offset="0%" stop-color="#4c7fcc" />
+            <stop offset="52%" stop-color="#f2f2f7" />
+            <stop offset="100%" stop-color="#c26a9c" />
+          </linearGradient>
+        </defs>
+        <!-- Subtle background track for studio precision -->
+        <path
+          d="M16 48V27.5a8 8 0 0 1 16 0v9a8 8 0 0 0 16 0V28"
+          stroke="rgba(242, 242, 247, 0.08)"
+          stroke-width="7"
+          stroke-linecap="butt"
+          stroke-linejoin="round"
+        />
+        <!-- Animated continuous stroke -->
+        <path
+          data-preloader-path
+          pathLength="1"
+          d="M16 48V27.5a8 8 0 0 1 16 0v9a8 8 0 0 0 16 0V28"
+          stroke="url(#preloader-isotipo-grad)"
+          stroke-width="7"
+          stroke-linecap="butt"
+          stroke-linejoin="round"
+          class="preloader-stroke"
+        />
+        <!-- Official Nulab Studio teal node -->
+        <rect
+          data-preloader-node
+          x="44.5"
+          y="16"
+          width="7"
+          height="7"
+          rx="1"
+          fill="#14B8A6"
+          class="preloader-node"
+        />
+      </svg>
+    </div>
+
+    <!-- Progress track (scaleX only) + tabular counter -->
+    <div class="flex w-[264px] flex-col gap-2.5 sm:w-[276px]">
+      <div
+        class="relative h-[2px] w-full overflow-hidden rounded-full bg-white/10"
+        aria-hidden="true"
+      >
+        <div
+          data-preloader-bar
+          class="preloader-bar h-full w-full"
+        ></div>
+      </div>
+
+      <div class="flex items-center justify-between gap-3 font-mono text-[12px] tracking-[0.02em] text-[#a6abbe]">
+        <span class="whitespace-nowrap">ijosueeh.dev · Nulab Studio</span>
+        <span data-preloader-counter class="shrink-0 tabular-nums text-[#f2f2f7]">00%</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<noscript>
+  <style>
+    [data-preloader] {
+      display: none !important;
+    }
+  </style>
+</noscript>
+
+<script>
+  const STORAGE_KEY = 'ijosueeh-intro-seen';
+  const MIN_DURATION_MS = 950;
+  const MAX_DURATION_MS = 1250;
+  const FAILSAFE_MS = 2200;
+  const EXIT_DURATION_MS = 450;
+  const REDUCED_EXIT_MS = 150;
+
+  let activeRaf: number | null = null;
+  let failsafeTimer: number | null = null;
+  let exitTimer: number | null = null;
+  let hasFinished = false;
+
+  function markSessionSeen(): void {
+    try {
+      sessionStorage.setItem(STORAGE_KEY, '1');
+    } catch {
+      // Ignore storage access errors (private browsing, sandboxed iframes)
+    }
+  }
+
+  function hasSeenIntro(): boolean {
+    try {
+      return sessionStorage.getItem(STORAGE_KEY) === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  function clearPreloaderTimers(): void {
+    if (activeRaf !== null) {
+      cancelAnimationFrame(activeRaf);
+      activeRaf = null;
+    }
+    if (failsafeTimer !== null) {
+      window.clearTimeout(failsafeTimer);
+      failsafeTimer = null;
+    }
+    if (exitTimer !== null) {
+      window.clearTimeout(exitTimer);
+      exitTimer = null;
+    }
+  }
+
+  function notifyPreloaderExiting(): void {
+    const win = window as Window & { __ijosueehPreloaderExiting?: boolean };
+    win.__ijosueehPreloaderExiting = true;
+    window.dispatchEvent(new CustomEvent('ijosueeh:preloader-exit'));
+  }
+
+  function notifyPreloaderDone(): void {
+    const win = window as Window & { __ijosueehPreloaderDone?: boolean };
+    win.__ijosueehPreloaderDone = true;
+    document.documentElement.dataset.preloaderState = 'done';
+    window.dispatchEvent(new CustomEvent('ijosueeh:preloader-done'));
+  }
+
+  function hidePreloaderImmediately(el: HTMLElement | null): void {
+    clearPreloaderTimers();
+    document.documentElement.classList.add('intro-seen');
+    document.documentElement.classList.remove('preloader-active');
+    if (el) {
+      el.classList.add('pointer-events-none', 'is-hidden');
+      el.setAttribute('aria-hidden', 'true');
+      el.style.display = 'none';
+    }
+    notifyPreloaderDone();
+  }
+
+  async function waitForAssets(): Promise<void> {
+    const fontsReady = document.fonts?.ready
+      ? document.fonts.ready.then(() => undefined).catch(() => undefined)
+      : Promise.resolve();
+
+    const heroImg = document.querySelector<HTMLImageElement>('[data-hero-portrait] img');
+    const heroReady = new Promise<void>((resolve) => {
+      if (!heroImg || heroImg.complete) {
+        resolve();
+        return;
+      }
+      const onDone = () => {
+        heroImg.removeEventListener('load', onDone);
+        heroImg.removeEventListener('error', onDone);
+        resolve();
+      };
+      heroImg.addEventListener('load', onDone, { once: true });
+      heroImg.addEventListener('error', onDone, { once: true });
+    });
+
+    await Promise.all([fontsReady, heroReady]);
+  }
+
+  function runPreloader(): void {
+    const el = document.querySelector<HTMLElement>('[data-preloader]');
+
+    // Already shown in this session: never flash or delay
+    if (hasSeenIntro() || document.documentElement.classList.contains('intro-seen')) {
+      hidePreloaderImmediately(el);
+      return;
+    }
+
+    if (!el || hasFinished) {
+      hidePreloaderImmediately(el);
+      return;
+    }
+
+    const path = el.querySelector<SVGPathElement>('[data-preloader-path]');
+    const node = el.querySelector<SVGRectElement>('[data-preloader-node]');
+    const bar = el.querySelector<HTMLElement>('[data-preloader-bar]');
+    const counter = el.querySelector<HTMLElement>('[data-preloader-counter]');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    document.documentElement.dataset.preloaderState = 'running';
+    document.documentElement.classList.add('preloader-active');
+
+    const finishExit = () => {
+      if (hasFinished) return;
+      hasFinished = true;
+      clearPreloaderTimers();
+      markSessionSeen();
+
+      // Release scroll as soon as the exit starts
+      document.documentElement.classList.remove('preloader-active');
+      el.classList.add('pointer-events-none', 'is-exiting');
+      el.setAttribute('aria-hidden', 'true');
+
+      // Ensure final 100% visual state before lifting curtain
+      if (path) path.style.strokeDashoffset = '0';
+      if (bar) bar.style.transform = 'scaleX(1)';
+      if (counter) counter.textContent = '100%';
+      if (node) node.classList.add('is-visible');
+
+      // Trigger Hero entrance as the curtain starts lifting (prevents flash/re-mount)
+      document.documentElement.dataset.preloaderState = 'exiting';
+      notifyPreloaderExiting();
+
+      const exitMs = reduced ? REDUCED_EXIT_MS : EXIT_DURATION_MS;
+      exitTimer = window.setTimeout(() => {
+        el.classList.add('is-hidden');
+        el.style.display = 'none';
+        document.documentElement.classList.add('intro-seen');
+        notifyPreloaderDone();
+      }, exitMs);
+    };
+
+    // Reduced motion: skip draw-on, show static complete mark briefly and fade out
+    if (reduced) {
+      if (path) path.style.strokeDashoffset = '0';
+      if (bar) bar.style.transform = 'scaleX(1)';
+      if (counter) counter.textContent = '100%';
+      if (node) node.classList.add('is-visible');
+      failsafeTimer = window.setTimeout(finishExit, 180);
+      return;
+    }
+
+    let assetsReady = false;
+    const startTime = performance.now();
+
+    void waitForAssets().then(() => {
+      assetsReady = true;
+    });
+
+    // Hard failsafe so the screen can never stay blocked
+    failsafeTimer = window.setTimeout(finishExit, FAILSAFE_MS);
+
+    const tick = (now: number) => {
+      if (hasFinished) return;
+
+      const elapsed = now - startTime;
+      const targetDuration = assetsReady ? MIN_DURATION_MS : MAX_DURATION_MS;
+      const rawT = Math.min(elapsed / targetDuration, 1);
+
+      // Strong cubic ease-out feel for snappy progress perception
+      const eased = 1 - Math.pow(1 - rawT, 3);
+      // Cap at 0.94 until assets are actually ready (or failsafe triggers)
+      const displayP = !assetsReady && elapsed < FAILSAFE_MS - 300 ? Math.min(eased, 0.94) : eased;
+
+      if (path) {
+        path.style.strokeDashoffset = String(1 - displayP);
+      }
+      if (bar) {
+        bar.style.transform = `scaleX(${displayP})`;
+      }
+      if (counter) {
+        counter.textContent = `${String(Math.round(displayP * 100)).padStart(2, '0')}%`;
+      }
+      if (node && displayP >= 0.86) {
+        node.classList.add('is-visible');
+      }
+
+      if (displayP >= 1 && (assetsReady || elapsed >= MAX_DURATION_MS)) {
+        // Brief 90ms settle so user registers 100% + teal node pop
+        exitTimer = window.setTimeout(finishExit, 90);
+        return;
+      }
+
+      activeRaf = requestAnimationFrame(tick);
+    };
+
+    activeRaf = requestAnimationFrame(tick);
+  }
+
+  // Prevent flash & preloaderState desync on View Transition swaps
+  const preloaderWin = window as Window & { __ijosueehPreloaderBound?: boolean };
+  if (!preloaderWin.__ijosueehPreloaderBound) {
+    preloaderWin.__ijosueehPreloaderBound = true;
+
+    document.addEventListener('astro:before-swap', (event) => {
+      clearPreloaderTimers();
+      if (hasSeenIntro() || hasFinished) {
+        const swapEvent = event as Event & { newDocument?: Document };
+        if (swapEvent.newDocument) {
+          swapEvent.newDocument.documentElement.classList.add('intro-seen');
+          swapEvent.newDocument.documentElement.dataset.preloaderState = 'done';
+        }
+      }
+    });
+
+    // Handle subsequent View Transition navigations cleanly without replaying
+    document.addEventListener('astro:page-load', () => {
+      if (hasSeenIntro() || hasFinished) {
+        const el = document.querySelector<HTMLElement>('[data-preloader]');
+        hidePreloaderImmediately(el);
+      }
+    });
+  }
+
+  // Run immediately for the initial page load (avoids waiting for deferred page-load)
+  runPreloader();
+</script>
