@@ -1,0 +1,117 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import Preloader from '../components/Preloader.astro';
+import SocialRail from '../components/SocialRail.astro';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonicalPath?: string;
+  ogImage?: string;
+  ogImageAlt?: string;
+  schema?: Record<string, unknown>;
+}
+
+const {
+  title = 'IJosueeh · Josue Royer Tanta Cieza · Desarrollador Full-Stack',
+  description = 'Portafolio de Josue Royer Tanta Cieza (IJosueeh). Desarrollo aplicaciones web rápidas y sistemas confiables de principio a fin.',
+  canonicalPath = '/',
+  ogImage = '/og-image.png',
+  ogImageAlt = 'IJosueeh · Josue Royer Tanta Cieza · Desarrollador Full-Stack',
+  schema,
+} = Astro.props;
+
+const siteUrl = Astro.site ?? new URL('https://ijosueeh.dev');
+const canonicalUrl = new URL(canonicalPath, siteUrl).toString();
+const ogImageUrl = new URL(ogImage, siteUrl).toString();
+---
+
+<!doctype html>
+<html lang="es" class="bg-[#08090e] text-[#f2f2f7] antialiased">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content="Josue Royer Tanta Cieza (IJosueeh)" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#08090e" />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Open Graph / Share metadata -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="IJosueeh" />
+    <meta property="og:locale" content="es_PE" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
+
+    {schema && (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    )}
+
+    <!-- Typography: Inter Tight + JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <ClientRouter />
+
+    <script is:inline>
+      (function () {
+        try {
+          if (sessionStorage.getItem('ijosueeh-intro-seen') === '1') {
+            document.documentElement.classList.add('intro-seen');
+            document.documentElement.dataset.preloaderState = 'done';
+          } else {
+            document.documentElement.dataset.preloaderState = 'running';
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="relative min-h-[100svh] bg-[#08090e] text-[#f2f2f7]">
+    <Preloader />
+
+    <a href="#contenido" class="skip-link">
+      Saltar al contenido principal
+    </a>
+
+    <!-- Subtle global reading progress hairline -->
+    <div
+      data-scroll-progress
+      aria-hidden="true"
+      class="scroll-progress-bar pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px]"
+    ></div>
+
+    <!-- Restrained studio obsidian backdrop -->
+    <div class="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+      <div class="ambient-studio absolute inset-0"></div>
+    </div>
+
+    <div class="relative z-10 flex min-h-[100svh] flex-col">
+      <slot />
+    </div>
+
+    <SocialRail />
+
+    <script>
+      import '../scripts/motion';
+    </script>
+  </body>
+</html>

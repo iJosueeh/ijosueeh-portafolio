@@ -1,0 +1,28 @@
+# Josue Royer Tanta Cieza (IJosueeh)
+
+> Portafolio oficial de Josue Royer Tanta Cieza, conocido online como **IJosueeh** (`ijosueeh.dev`). Desarrollador Full-Stack y estudiante de Ingeniería de Software en la Universidad Tecnológica del Perú (UTP), Lima, Perú. Fundador de Nulab Studio.
+
+## Perfil
+
+- Nombre completo: Josue Royer Tanta Cieza
+- Alias / marca personal: IJosueeh (`ijosueeh`)
+- Rol actual: Desarrollador Full-Stack en Lumina Core · Fundador de Nulab Studio
+- Ubicación: Lima, Perú (disponible para trabajo remoto)
+- Formación: Ingeniería de Software — Universidad Tecnológica del Perú (UTP), 1.er puesto de la promoción (1/301, promedio 19.42)
+- Stack principal: .NET 8 / C#, Java / Spring Boot, Angular 21, React, TypeScript, Astro, Tailwind CSS, PostgreSQL, MongoDB, Docker, Azure
+- Correo: royer.tanta27@gmail.com
+
+## Páginas principales
+
+- [Inicio](https://ijosueeh.dev/): portada, principios, proyectos, proceso, trayectoria, herramientas y contacto.
+- [Lumina Core](https://ijosueeh.dev/proyectos/lumina-core/): plataforma web empresarial con sistema visual propio y servicios en .NET 8.
+- [JaldiShop](https://ijosueeh.dev/proyectos/jaldishop/): plataforma multi-tienda SaaS para comercios que venden por WhatsApp.
+- [Elecciones IEEE UTP](https://ijosueeh.dev/proyectos/elecciones-ieee-utp/): sistema de votación electrónica anónima para la rama estudiantil IEEE UTP.
+- [Jakky](https://ijosueeh.dev/proyectos/jakky/): guía interactiva para elegir carrera y sede universitaria (Finalista Hackathon UTP+ by Xpedition 2026).
+
+## Perfiles oficiales
+
+- GitHub: https://github.com/iJosueeh
+- LinkedIn: https://www.linkedin.com/in/ijosueeh
+- Instagram: https://www.instagram.com/ijosueeh27/
+- Discord (Nulab Studio): https://discord.com/invite/jhS9QSvCXZ

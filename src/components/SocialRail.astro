@@ -1,0 +1,33 @@
+---
+import TechIcon from './TechIcon.astro';
+import { contactInfo } from '../data/profile';
+---
+
+<aside
+  aria-label="Redes sociales"
+  data-social-rail
+  class="fixed right-5 top-1/2 z-30 hidden -translate-y-1/2 flex-col items-center gap-1 rounded-full border border-[#222536]/65 bg-[#0c0e17]/75 p-1 backdrop-blur-md lg:flex"
+>
+  <span
+    aria-hidden="true"
+    class="scroll-rail-gradient pointer-events-none absolute -right-2 bottom-4 top-4 w-[1.5px] rounded-full opacity-55"
+  ></span>
+
+  {contactInfo.socials.map((social) => (
+    <div class="social-rail-item relative flex items-center">
+      <a
+        href={social.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={social.ariaLabel}
+        style={`--social-accent: ${social.accent};`}
+        class="social-rail-link inline-flex h-[44px] w-[44px] items-center justify-center rounded-full text-[#c9cbd8]"
+      >
+        <TechIcon name={social.iconKey} monochrome class="h-[18px] w-[18px]" />
+      </a>
+      <span class="social-rail-tooltip" role="tooltip" aria-hidden="true">
+        {social.tooltip}
+      </span>
+    </div>
+  ))}
+</aside>

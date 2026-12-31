@@ -1,13 +1,92 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import { CharacterSelect } from '../components/CharacterSelect';
-import { PixelLoader } from '../components/PixelLoader';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Navbar from '../components/Navbar.astro';
+import Hero from '../components/Hero.astro';
+import ManifestoSection from '../components/ManifestoSection.astro';
+import ProjectsPin from '../components/ProjectsPin.astro';
+import ArchitectureSection from '../components/ArchitectureSection.astro';
+import Timeline from '../components/Timeline.astro';
+import StackSection from '../components/StackSection.astro';
+import ContactFooter from '../components/ContactFooter.astro';
+
+const homeSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': 'https://ijosueeh.dev/#person',
+      name: 'Josue Royer Tanta Cieza',
+      alternateName: ['IJosueeh', 'ijosueeh', 'Josue Tanta'],
+      url: 'https://ijosueeh.dev/',
+      image: {
+        '@type': 'ImageObject',
+        url: 'https://ijosueeh.dev/og-image.png',
+        width: 1200,
+        height: 630,
+      },
+      jobTitle: 'Desarrollador Full-Stack',
+      description:
+        'Desarrollador Full-Stack y estudiante de Ingeniería de Software en la Universidad Tecnológica del Perú (UTP). Fundador de Nulab Studio.',
+      email: 'mailto:royer.tanta27@gmail.com',
+      alumniOf: {
+        '@type': 'CollegeOrUniversity',
+        name: 'Universidad Tecnológica del Perú',
+      },
+      knowsAbout: [
+        'Desarrollo Full-Stack',
+        'Ingeniería de Software',
+        '.NET 8',
+        'Angular',
+        'Spring Boot',
+        'React',
+        'TypeScript',
+        'Astro',
+        'PostgreSQL',
+        'Docker',
+      ],
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: 'Lima',
+        addressCountry: 'PE',
+      },
+      sameAs: [
+        'https://github.com/iJosueeh',
+        'https://www.linkedin.com/in/ijosueeh',
+        'https://www.instagram.com/ijosueeh27/',
+        'https://discord.com/invite/jhS9QSvCXZ',
+      ],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': 'https://ijosueeh.dev/#website',
+      url: 'https://ijosueeh.dev/',
+      name: 'IJosueeh',
+      alternateName: ['Josue Royer Tanta Cieza', 'ijosueeh.dev'],
+      inLanguage: 'es-PE',
+      publisher: { '@id': 'https://ijosueeh.dev/#person' },
+    },
+    {
+      '@type': 'ProfilePage',
+      '@id': 'https://ijosueeh.dev/#profilepage',
+      url: 'https://ijosueeh.dev/',
+      name: 'IJosueeh · Josue Royer Tanta Cieza · Desarrollador Full-Stack',
+      inLanguage: 'es-PE',
+      isPartOf: { '@id': 'https://ijosueeh.dev/#website' },
+      mainEntity: { '@id': 'https://ijosueeh.dev/#person' },
+    },
+  ],
+};
 ---
 
-<Layout title="IJosueeh - Portafolio">
-  <!-- Minimalist Rocket Loading Screen (Only on initial landing) -->
-  <PixelLoader client:load />
-
-  <!-- Hero Character Selection Screen -->
-  <CharacterSelect client:load />
-</Layout>
+<BaseLayout canonicalPath="/" schema={homeSchema}>
+  <Navbar isHome={true} />
+  <main id="contenido" class="overflow-x-clip">
+    <Hero />
+    <ManifestoSection />
+    <ProjectsPin />
+    <ArchitectureSection />
+    <Timeline />
+    <StackSection />
+  </main>
+  <ContactFooter />
+</BaseLayout>
